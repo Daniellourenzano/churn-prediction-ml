@@ -64,6 +64,9 @@ The model was evaluated on:
 
 Performance metric used:
 - ROC-AUC
+- training AUC: 84.78
+- Testing AUC: 82.60
+- oot AUC: 83.56
 
 This approach ensures model stability and prevents temporal data leakage.
 
