@@ -78,3 +78,43 @@ arvore_grafico = tree.DecisionTreeClassifier(random_state=42, max_depth=5)
 arvore_grafico.fit(X_train, y_train)
 plt.figure(dpi=400, figsize=[4, 4])
 tree.plot_tree(arvore_grafico, feature_names=X_train.columns, filled=True, class_names=[str(i) for i in arvore.classes_])
+
+# %%
+#--------MODIFY--------
+#bringing together the best features
+
+best_features = feature_importances[(feature_importances["acum"] < 0.96)]["index"].tolist()
+best_features
+# %%
+
+
+#MODIFYING SCALES - discretization
+
+tree_discretization = discretisation.DecisionTreeDiscretiser(variables=best_features, regression=False, cv=3, bin_output='bin_number')
+
+
+# %%
+
+# one hot
+onehot = encoding.OneHotEncoder(variables=best_features, ignore_format=True)
+
+
+# %%
+#--------MODEL--------
+
+model = ensemble.RandomForestClassifier(random_state=42, min_samples_leaf=20, n_jobs=2, n_estimators=500)
+
+
+params = {"min_samples_leaf": [15, 20, 25, 30, 50], 
+          "n_estimators": [100, 200, 500, 1000],
+          "criterion": ['gini', 'entropy', 'log_loss']}
+
+grid = model_selection.GridSearchCV(model, params, cv=3, scoring="roc_auc", verbose=4)
+
+
+model_pipeline = pipeline.Pipeline(steps=[("Discretizar", tree_discretization),
+                                          ("Onehot", onehot),
+                                          ("Grid", grid)])
+
+
+model_pipeline.fit(X_train[best_features], y_train)
