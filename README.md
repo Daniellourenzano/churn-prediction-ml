@@ -21,6 +21,9 @@ The dataset contains historical customer information including behavioral and tr
 
 - `flagChurn` → 1 = customer churned, 0 = customer retained
 - `dtRef` → time reference used for Out-of-Time validation
+- `Activity` frequency metrics
+- `Recency-related` variables
+- `Engagement` volume indicators
 
 ---
 
